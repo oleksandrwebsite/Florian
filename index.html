@@ -1,0 +1,1480 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Florian — Гастро-бар</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ===================== RESET & BASE ===================== */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --graphite:   #1e1e22;
+      --graphite2:  #2a2a30;
+      --graphite3:  #35353d;
+      --terracotta: #c0614a;
+      --terra-light:#d4745e;
+      --cream:      #f4efe8;
+      --cream2:     #e8e0d4;
+      --gold:       #c9a96e;
+      --text-light: #b8b4ae;
+      --white:      #ffffff;
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Montserrat', sans-serif;
+      background: var(--graphite);
+      color: var(--cream);
+      overflow-x: hidden;
+    }
+    h1, h2, h3, h4 { font-family: 'Playfair Display', serif; }
+    img { display: block; max-width: 100%; }
+    a { text-decoration: none; color: inherit; }
+    input, select, textarea { font-family: 'Montserrat', sans-serif; }
+
+    /* ===================== SCROLL ANIMATIONS ===================== */
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.75s ease, transform 0.75s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .reveal-left {
+      opacity: 0;
+      transform: translateX(-40px);
+      transition: opacity 0.75s ease, transform 0.75s ease;
+    }
+    .reveal-left.visible {
+      opacity: 1;
+      transform: translateX(0);
+    }
+    .reveal-right {
+      opacity: 0;
+      transform: translateX(40px);
+      transition: opacity 0.75s ease, transform 0.75s ease;
+    }
+    .reveal-right.visible {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    /* ===================== NAV ===================== */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.1rem 5%;
+      transition: background 0.4s, box-shadow 0.4s;
+    }
+    nav.scrolled {
+      background: rgba(30, 30, 34, 0.97);
+      box-shadow: 0 2px 30px rgba(0,0,0,0.4);
+    }
+    .nav-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.7rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--cream);
+    }
+    .nav-logo span { color: var(--terracotta); }
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      list-style: none;
+    }
+    .nav-links a {
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--cream2);
+      transition: color 0.3s;
+    }
+    .nav-links a:hover { color: var(--terracotta); }
+    .nav-reserve {
+      background: var(--terracotta);
+      color: var(--white) !important;
+      padding: 0.55rem 1.3rem;
+      border-radius: 30px;
+      transition: background 0.3s !important;
+    }
+    .nav-reserve:hover { background: var(--terra-light) !important; color: var(--white) !important; }
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      padding: 4px;
+    }
+    .hamburger span {
+      display: block;
+      width: 26px; height: 2px;
+      background: var(--cream);
+      border-radius: 2px;
+      transition: all 0.35s;
+    }
+    .hamburger.active span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .hamburger.active span:nth-child(2) { opacity: 0; }
+    .hamburger.active span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+    .mobile-menu {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(30,30,34,0.99);
+      z-index: 999;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2.5rem;
+    }
+    .mobile-menu.open { display: flex; }
+    .mobile-menu a {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem;
+      color: var(--cream);
+      transition: color 0.3s;
+    }
+    .mobile-menu a:hover { color: var(--terracotta); }
+
+    /* ===================== HERO ===================== */
+    #hero {
+      position: relative;
+      height: 100svh;
+      min-height: 600px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background-image: url('https://images.pexels.com/photos/33880394/pexels-photo-33880394.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=1080&w=1920');
+      background-size: cover;
+      background-position: center;
+      transform: scale(1.07);
+      transition: transform 8s ease;
+    }
+    #hero.loaded .hero-bg { transform: scale(1); }
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to bottom,
+        rgba(30,30,34,0.55) 0%,
+        rgba(30,30,34,0.65) 60%,
+        rgba(30,30,34,0.92) 100%
+      );
+    }
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      max-width: 750px;
+      padding: 0 1.5rem;
+    }
+    .hero-badge {
+      display: inline-block;
+      border: 1px solid var(--terracotta);
+      color: var(--terracotta);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      padding: 0.45rem 1.4rem;
+      border-radius: 30px;
+      margin-bottom: 1.5rem;
+      opacity: 0;
+      animation: fadeInDown 0.9s 0.3s forwards;
+    }
+    .hero-title {
+      font-size: clamp(3.5rem, 10vw, 7rem);
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: 0.03em;
+      color: var(--white);
+      opacity: 0;
+      animation: fadeInUp 0.9s 0.5s forwards;
+    }
+    .hero-title span { color: var(--terracotta); }
+    .hero-slogan {
+      font-size: clamp(0.95rem, 2.5vw, 1.15rem);
+      font-weight: 300;
+      letter-spacing: 0.04em;
+      color: var(--cream2);
+      margin: 1.4rem 0 2.5rem;
+      line-height: 1.7;
+      opacity: 0;
+      animation: fadeInUp 0.9s 0.7s forwards;
+    }
+    .hero-buttons {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      opacity: 0;
+      animation: fadeInUp 0.9s 0.9s forwards;
+    }
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: var(--terracotta);
+      color: var(--white);
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 1rem 2.4rem;
+      border-radius: 50px;
+      border: none;
+      cursor: pointer;
+      transition: background 0.3s, transform 0.3s, box-shadow 0.3s;
+      animation: pulse-btn 2.5s 2s infinite;
+    }
+    .btn-primary:hover {
+      background: var(--terra-light);
+      transform: translateY(-3px);
+      box-shadow: 0 10px 35px rgba(192,97,74,0.45);
+      animation: none;
+    }
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: transparent;
+      color: var(--cream);
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 1rem 2.4rem;
+      border-radius: 50px;
+      border: 1px solid rgba(244,239,232,0.4);
+      cursor: pointer;
+      transition: border-color 0.3s, color 0.3s, transform 0.3s;
+    }
+    .btn-secondary:hover {
+      border-color: var(--cream);
+      transform: translateY(-3px);
+    }
+    .hero-scroll {
+      position: absolute;
+      bottom: 2.5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--text-light);
+      font-size: 0.65rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      z-index: 2;
+      animation: bounce 2s infinite;
+    }
+    .scroll-line {
+      width: 1px;
+      height: 40px;
+      background: linear-gradient(to bottom, var(--terracotta), transparent);
+    }
+
+    /* ===================== SECTION BASE ===================== */
+    section { padding: 6rem 5%; }
+    .section-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--terracotta);
+      margin-bottom: 0.8rem;
+    }
+    .section-title {
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 600;
+      color: var(--cream);
+      line-height: 1.2;
+    }
+    .title-line {
+      width: 55px;
+      height: 2px;
+      background: var(--terracotta);
+      margin: 1.2rem 0 1.5rem;
+    }
+    .section-desc {
+      font-size: 0.95rem;
+      font-weight: 300;
+      line-height: 1.85;
+      color: var(--text-light);
+      max-width: 580px;
+    }
+
+    /* ===================== ABOUT ===================== */
+    #about { background: var(--graphite2); }
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5rem;
+      align-items: center;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .about-img-wrap {
+      position: relative;
+    }
+    .about-img-main {
+      width: 100%;
+      height: 520px;
+      object-fit: cover;
+      border-radius: 6px;
+    }
+    .about-img-accent {
+      position: absolute;
+      width: 220px;
+      height: 280px;
+      object-fit: cover;
+      border-radius: 6px;
+      bottom: -40px;
+      right: -30px;
+      border: 5px solid var(--graphite2);
+      box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+    }
+    .about-stats {
+      display: flex;
+      gap: 2.5rem;
+      margin-top: 2.5rem;
+    }
+    .stat { }
+    .stat-number {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: var(--terracotta);
+      line-height: 1;
+    }
+    .stat-label {
+      font-size: 0.75rem;
+      letter-spacing: 0.1em;
+      color: var(--text-light);
+      margin-top: 0.3rem;
+      text-transform: uppercase;
+    }
+
+    /* ===================== FEATURES ===================== */
+    #features { background: var(--graphite); }
+    .features-inner { max-width: 1200px; margin: 0 auto; }
+    .features-header { text-align: center; margin-bottom: 3.5rem; }
+    .features-header .title-line { margin: 1.2rem auto 0; }
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 1.5rem;
+    }
+    .feature-card {
+      background: var(--graphite2);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 12px;
+      padding: 2rem 1.2rem;
+      text-align: center;
+      transition: transform 0.35s, border-color 0.35s, box-shadow 0.35s;
+    }
+    .feature-card:hover {
+      transform: translateY(-8px);
+      border-color: var(--terracotta);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+    }
+    .feature-icon {
+      font-size: 2.4rem;
+      margin-bottom: 1rem;
+      display: block;
+    }
+    .feature-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1rem;
+      color: var(--cream);
+      margin-bottom: 0.5rem;
+    }
+    .feature-desc {
+      font-size: 0.78rem;
+      color: var(--text-light);
+      line-height: 1.6;
+    }
+
+    /* ===================== MENU ===================== */
+    #menu { background: var(--graphite2); }
+    .menu-inner { max-width: 1200px; margin: 0 auto; }
+    .menu-header { margin-bottom: 2.5rem; }
+    .menu-tabs {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-bottom: 3rem;
+    }
+    .tab-btn {
+      background: transparent;
+      border: 1px solid rgba(255,255,255,0.12);
+      color: var(--text-light);
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 0.6rem 1.5rem;
+      border-radius: 30px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    .tab-btn:hover, .tab-btn.active {
+      background: var(--terracotta);
+      border-color: var(--terracotta);
+      color: var(--white);
+    }
+    .menu-panel { display: none; }
+    .menu-panel.active { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; }
+    .dish-card {
+      background: var(--graphite);
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.05);
+      transition: transform 0.35s, box-shadow 0.35s;
+      cursor: default;
+    }
+    .dish-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 25px 50px rgba(0,0,0,0.45);
+    }
+    .dish-card:hover .dish-img { transform: scale(1.07); }
+    .dish-img-wrap {
+      height: 210px;
+      overflow: hidden;
+      position: relative;
+    }
+    .dish-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.5s ease;
+    }
+    .dish-tag {
+      position: absolute;
+      top: 0.8rem;
+      left: 0.8rem;
+      background: var(--terracotta);
+      color: var(--white);
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 0.3rem 0.8rem;
+      border-radius: 20px;
+    }
+    .dish-body { padding: 1.3rem; }
+    .dish-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.05rem;
+      color: var(--cream);
+      margin-bottom: 0.4rem;
+    }
+    .dish-desc {
+      font-size: 0.75rem;
+      color: var(--text-light);
+      line-height: 1.6;
+      margin-bottom: 1rem;
+    }
+    .dish-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .dish-price {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: var(--terracotta);
+    }
+    .dish-weight {
+      font-size: 0.7rem;
+      color: var(--text-light);
+      letter-spacing: 0.06em;
+    }
+
+    /* ===================== GALLERY ===================== */
+    #gallery { background: var(--graphite); }
+    .gallery-inner { max-width: 1200px; margin: 0 auto; }
+    .gallery-header { margin-bottom: 3rem; }
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: auto auto;
+      gap: 1rem;
+    }
+    .gallery-item {
+      overflow: hidden;
+      border-radius: 8px;
+      position: relative;
+    }
+    .gallery-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.5s ease;
+    }
+    .gallery-item:hover img { transform: scale(1.06); }
+    .gallery-item::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(192,97,74,0);
+      transition: background 0.4s;
+    }
+    .gallery-item:hover::after { background: rgba(192,97,74,0.15); }
+    .gallery-item:nth-child(1) { grid-column: 1 / 3; height: 340px; }
+    .gallery-item:nth-child(2) { grid-column: 3; height: 340px; }
+    .gallery-item:nth-child(3) { grid-column: 1; height: 260px; }
+    .gallery-item:nth-child(4) { grid-column: 2; height: 260px; }
+    .gallery-item:nth-child(5) { grid-column: 3; height: 260px; }
+
+    /* ===================== BOOKING ===================== */
+    #booking { background: var(--graphite2); }
+    .booking-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 5rem;
+      align-items: start;
+    }
+    .booking-info { }
+    .booking-detail {
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+      margin-top: 2rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .booking-detail:last-child { border-bottom: none; }
+    .booking-detail-icon { font-size: 1.4rem; margin-top: 2px; flex-shrink: 0; }
+    .booking-detail-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 0.95rem;
+      color: var(--cream);
+      margin-bottom: 0.25rem;
+    }
+    .booking-detail-text { font-size: 0.82rem; color: var(--text-light); line-height: 1.7; }
+    .booking-form-wrap {
+      background: var(--graphite);
+      border-radius: 16px;
+      padding: 2.5rem;
+      border: 1px solid rgba(255,255,255,0.07);
+    }
+    .form-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.6rem;
+      color: var(--cream);
+      margin-bottom: 1.8rem;
+    }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .form-group { margin-bottom: 1.2rem; }
+    .form-group label {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-light);
+      margin-bottom: 0.5rem;
+    }
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      background: var(--graphite2);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 8px;
+      padding: 0.85rem 1.1rem;
+      color: var(--cream);
+      font-size: 0.88rem;
+      outline: none;
+      transition: border-color 0.3s;
+    }
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      border-color: var(--terracotta);
+    }
+    .form-group select { cursor: pointer; }
+    .form-group select option { background: var(--graphite2); }
+    .form-group textarea { resize: vertical; min-height: 90px; }
+    .form-submit {
+      width: 100%;
+      background: var(--terracotta);
+      color: var(--white);
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 1.1rem;
+      border-radius: 50px;
+      border: none;
+      cursor: pointer;
+      transition: background 0.3s, transform 0.3s, box-shadow 0.3s;
+      margin-top: 0.5rem;
+    }
+    .form-submit:hover {
+      background: var(--terra-light);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(192,97,74,0.4);
+    }
+    .form-note {
+      text-align: center;
+      font-size: 0.72rem;
+      color: var(--text-light);
+      margin-top: 1rem;
+    }
+    /* Success message */
+    .form-success {
+      display: none;
+      text-align: center;
+      padding: 2rem 1rem;
+    }
+    .form-success .success-icon { font-size: 3rem; margin-bottom: 1rem; }
+    .form-success h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.5rem;
+      color: var(--cream);
+      margin-bottom: 0.7rem;
+    }
+    .form-success p { font-size: 0.88rem; color: var(--text-light); line-height: 1.7; }
+
+    /* ===================== FOOTER ===================== */
+    footer {
+      background: #15151a;
+      padding: 4rem 5% 2rem;
+    }
+    .footer-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .footer-top {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr 1fr;
+      gap: 3rem;
+      padding-bottom: 3rem;
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+    }
+    .footer-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--cream);
+      margin-bottom: 0.8rem;
+    }
+    .footer-logo span { color: var(--terracotta); }
+    .footer-tagline {
+      font-size: 0.82rem;
+      color: var(--text-light);
+      line-height: 1.7;
+      margin-bottom: 1.5rem;
+      max-width: 240px;
+    }
+    .social-links { display: flex; gap: 0.8rem; }
+    .social-link {
+      width: 38px; height: 38px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+      color: var(--text-light);
+      transition: all 0.3s;
+    }
+    .social-link:hover {
+      border-color: var(--terracotta);
+      color: var(--terracotta);
+      background: rgba(192,97,74,0.1);
+    }
+    .footer-col-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.05rem;
+      color: var(--cream);
+      margin-bottom: 1.3rem;
+    }
+    .footer-list { list-style: none; }
+    .footer-list li {
+      font-size: 0.82rem;
+      color: var(--text-light);
+      margin-bottom: 0.7rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.5rem;
+      line-height: 1.5;
+    }
+    .footer-list li .fi { flex-shrink: 0; color: var(--terracotta); font-style: normal; }
+    .footer-hours-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--text-light);
+      padding: 0.45rem 0;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+    .footer-hours-row:last-child { border-bottom: none; }
+    .footer-hours-row .day { color: var(--cream2); font-weight: 500; }
+    .footer-hours-row .time { color: var(--terracotta); }
+    .access-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 30px;
+      padding: 0.5rem 1rem;
+      font-size: 0.72rem;
+      color: var(--text-light);
+      margin-top: 1.2rem;
+      letter-spacing: 0.04em;
+    }
+    .footer-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      padding-top: 1.8rem;
+    }
+    .footer-copy {
+      font-size: 0.75rem;
+      color: rgba(184,180,174,0.5);
+    }
+    .footer-copy span { color: var(--terracotta); }
+
+    /* ===================== KEYFRAMES ===================== */
+    @keyframes fadeInDown {
+      from { opacity: 0; transform: translateY(-20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(25px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes bounce {
+      0%, 100% { transform: translateX(-50%) translateY(0); }
+      50%       { transform: translateX(-50%) translateY(8px); }
+    }
+    @keyframes pulse-btn {
+      0%   { box-shadow: 0 0 0 0 rgba(192,97,74,0.55); }
+      70%  { box-shadow: 0 0 0 14px rgba(192,97,74,0); }
+      100% { box-shadow: 0 0 0 0 rgba(192,97,74,0); }
+    }
+
+    /* ===================== RESPONSIVE ===================== */
+    @media (max-width: 1024px) {
+      .features-grid { grid-template-columns: repeat(3, 1fr); }
+      .menu-panel.active { grid-template-columns: repeat(2, 1fr); }
+      .about-grid { gap: 3rem; }
+      .footer-top { grid-template-columns: 1fr 1fr; gap: 2rem; }
+    }
+    @media (max-width: 768px) {
+      section { padding: 4.5rem 5%; }
+      .nav-links { display: none; }
+      .hamburger { display: flex; }
+      .about-grid { grid-template-columns: 1fr; }
+      .about-img-accent { width: 140px; height: 180px; right: -10px; bottom: -25px; }
+      .about-img-main { height: 350px; }
+      .features-grid { grid-template-columns: repeat(2, 1fr); }
+      .feature-card:last-child { grid-column: span 2; }
+      .menu-panel.active { grid-template-columns: 1fr 1fr; }
+      .gallery-item:nth-child(1) { grid-column: 1 / -1; height: 240px; }
+      .gallery-item:nth-child(2) { grid-column: 1 / -1; height: 220px; }
+      .gallery-item:nth-child(3),
+      .gallery-item:nth-child(4),
+      .gallery-item:nth-child(5) { grid-column: span 1; height: 180px; }
+      .gallery-grid { grid-template-columns: 1fr 1fr; }
+      .booking-inner { grid-template-columns: 1fr; gap: 3rem; }
+      .form-row { grid-template-columns: 1fr; }
+      .footer-top { grid-template-columns: 1fr; gap: 2rem; }
+      .footer-bottom { flex-direction: column; text-align: center; }
+    }
+    @media (max-width: 480px) {
+      .menu-panel.active { grid-template-columns: 1fr; }
+      .features-grid { grid-template-columns: 1fr 1fr; }
+      .feature-card:last-child { grid-column: span 1; }
+      .about-stats { flex-direction: column; gap: 1.5rem; }
+      .hero-buttons { flex-direction: column; align-items: center; }
+      .btn-primary, .btn-secondary { width: 100%; max-width: 300px; justify-content: center; }
+      .gallery-grid { grid-template-columns: 1fr; }
+      .gallery-item:nth-child(n) { grid-column: 1 / -1; height: 220px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ============ NAV ============ -->
+  <nav id="navbar">
+    <a href="#hero" class="nav-logo">Fl<span>o</span>rian</a>
+    <ul class="nav-links">
+      <li><a href="#about">Про нас</a></li>
+      <li><a href="#features">Особливості</a></li>
+      <li><a href="#menu">Меню</a></li>
+      <li><a href="#gallery">Галерея</a></li>
+      <li><a href="#booking" class="nav-reserve">Забронювати</a></li>
+    </ul>
+    <div class="hamburger" id="hamburger" aria-label="Відкрити меню">
+      <span></span><span></span><span></span>
+    </div>
+  </nav>
+
+  <!-- ============ MOBILE MENU ============ -->
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="#about" class="mobile-link">Про нас</a>
+    <a href="#features" class="mobile-link">Особливості</a>
+    <a href="#menu" class="mobile-link">Меню</a>
+    <a href="#gallery" class="mobile-link">Галерея</a>
+    <a href="#booking" class="mobile-link">Бронювання</a>
+  </div>
+
+  <!-- ============ HERO ============ -->
+  <section id="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <div class="hero-badge">Гастро-бар · Київ</div>
+      <h1 class="hero-title">Fl<span>o</span>rian</h1>
+      <p class="hero-slogan">Твій простір затишку, смаку та настрою.<br />Де кожна деталь — про тебе.</p>
+      <div class="hero-buttons">
+        <a href="#booking" class="btn-primary">
+          <span>🍽</span> Забронювати столик
+        </a>
+        <a href="#menu" class="btn-secondary">
+          <span>📖</span> Переглянути меню
+        </a>
+      </div>
+    </div>
+    <div class="hero-scroll">
+      <span>Гортай</span>
+      <div class="scroll-line"></div>
+    </div>
+  </section>
+
+  <!-- ============ ABOUT ============ -->
+  <section id="about">
+    <div class="about-grid">
+      <div class="about-img-wrap reveal-left">
+        <img class="about-img-main" src="https://images.pexels.com/photos/6070968/pexels-photo-6070968.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=800&w=700" alt="Інтер'єр Florian" loading="lazy" />
+        <img class="about-img-accent" src="https://images.pexels.com/photos/19393192/pexels-photo-19393192.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=400&w=300" alt="Келихи вина" loading="lazy" />
+      </div>
+      <div class="about-text reveal-right">
+        <p class="section-label">Про заклад</p>
+        <h2 class="section-title">Місце, де зупиняється<br /><em>час</em></h2>
+        <div class="title-line"></div>
+        <p class="section-desc">
+          Florian — це не просто ресторан. Це куточок міста, де однаково затишно випити ароматну ранкову каву на самоті, пообідати з колегами або провести довгий вечір із близькими людьми за келихом доброго вина.
+        </p>
+        <p class="section-desc" style="margin-top:1rem;">
+          Ми створили простір, де кожна деталь продумана: м'яке світло, натуральні матеріали, авторська кухня та уважний сервіс. Тут ви не почуєтесь гостем — ви почуєтесь вдома.
+        </p>
+        <div class="about-stats">
+          <div class="stat">
+            <div class="stat-number">5+</div>
+            <div class="stat-label">Років досвіду</div>
+          </div>
+          <div class="stat">
+            <div class="stat-number">120+</div>
+            <div class="stat-label">Позицій у меню</div>
+          </div>
+          <div class="stat">
+            <div class="stat-number">4.9★</div>
+            <div class="stat-label">Рейтинг гостей</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FEATURES ============ -->
+  <section id="features">
+    <div class="features-inner">
+      <div class="features-header reveal">
+        <p class="section-label">Чому Florian</p>
+        <h2 class="section-title">Все, що робить ваш<br />відпочинок <em>досконалим</em></h2>
+        <div class="title-line"></div>
+      </div>
+      <div class="features-grid">
+        <div class="feature-card reveal" style="transition-delay:0.1s">
+          <span class="feature-icon">🛵</span>
+          <div class="feature-title">Доставка додому</div>
+          <div class="feature-desc">Авторська кухня Florian — прямо до вашого порогу. Швидко, гаряче та стильно.</div>
+        </div>
+        <div class="feature-card reveal" style="transition-delay:0.2s">
+          <span class="feature-icon">📶</span>
+          <div class="feature-title">Безкоштовний Wi-Fi</div>
+          <div class="feature-desc">Швидкісний інтернет для роботи, відпочинку чи відеодзвінків із будь-якого куточка залу.</div>
+        </div>
+        <div class="feature-card reveal" style="transition-delay:0.3s">
+          <span class="feature-icon">⚽</span>
+          <div class="feature-title">Спортивні трансляції</div>
+          <div class="feature-desc">Великі екрани, великий звук — усі ключові матчі та спортивні події в прямому ефірі.</div>
+        </div>
+        <div class="feature-card reveal" style="transition-delay:0.4s">
+          <span class="feature-icon">🐾</span>
+          <div class="feature-title">Dog-friendly</div>
+          <div class="feature-desc">Ваші хвостаті друзі тут завжди бажані гості. Є вода та смаколики для чотирилапих.</div>
+        </div>
+        <div class="feature-card reveal" style="transition-delay:0.5s">
+          <span class="feature-icon">🅿</span>
+          <div class="feature-title">Власний паркінг</div>
+          <div class="feature-desc">Зручна охоронювана парковка безпосередньо біля закладу — без зайвих турбот.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ MENU ============ -->
+  <section id="menu">
+    <div class="menu-inner">
+      <div class="menu-header reveal">
+        <p class="section-label">Наша кухня</p>
+        <h2 class="section-title">Смак, у якому є<br /><em>характер</em></h2>
+        <div class="title-line"></div>
+      </div>
+      <div class="menu-tabs reveal">
+        <button class="tab-btn active" data-tab="starters">Закуски</button>
+        <button class="tab-btn" data-tab="mains">Основні страви</button>
+        <button class="tab-btn" data-tab="cocktails">Коктейльна карта</button>
+        <button class="tab-btn" data-tab="desserts">Десерти</button>
+      </div>
+
+      <!-- STARTERS -->
+      <div class="menu-panel active" id="tab-starters">
+        <div class="dish-card">
+          <div class="dish-img-wrap">
+            <img class="dish-img" src="https://images.pexels.com/photos/6382822/pexels-photo-6382822.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=420&w=420" alt="Тартар із лосося" loading="lazy" />
+            <span class="dish-tag">Хіт</span>
+          </div>
+          <div class="dish-body">
+            <div class="dish-name">Тартар із лосося</div>
+            <div class="dish-desc">Свіжий атлантичний лосось, авокадо, каперси, лимонний крем та хрусткі крутони.</div>
+            <div class="dish-footer">
+              <span class="dish-price">320 ₴</span>
+              <span class="dish-weight">180 г</span>
+            </div>
+          </div>
+        </div>
+        <div class="dish-card">
+          <div class="dish-img-wrap">
+            <img class="dish-img" src="https://images.pexels.com/photos/6383082/pexels-photo-6383082.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=420&w=420" alt="Карпаччо з яловичини" loading="lazy" />
+          </div>
+          <div class="dish-body">
+            <div class="dish-name">Карпаччо з яловичини</div>
+            <div class="dish-desc">Тонко нарізана мармурова яловичина, руккола, пармезан, трюфельна олія та в'ялені томати.</div>
+            <div class="dish-footer">
+              <span class="dish-price">290 ₴</span>
+              <span class="dish-weight">150 г</span>
+            </div>
+          </div>
+        </div>
+        <div class="dish-card">
+          <div class="dish-img-wrap">
+            <img class="dish-img" src="https://images.pexels.com/photos/31815435/pexels-photo-31815435.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=420&w=420" alt="Сашімі з лосося" loading="lazy" />
+            <span class="dish-tag">Нове</span>
+          </div>
+          <div class="dish-body">
+            <div class="dish-name">Сашімі з лосося</div>
+            <div class="dish-desc">Преміальний лосось із соусом юзу, мікрозеленню та кристалами морської солі.</div>
+            <div class="dish-footer">
+              <span class="dish-price">360 ₴</span>
+              <span class="dish-weight">160 г</span>
+            </div>
+          </div>
+        </div>
+        <div class="dish-card">
+          <div class="dish-img-wrap">
+            <img class="dish-img" src="https://images.pexels.com/photos/6241118/pexels-photo-6241118.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=420&w=420" alt="Бруски з хумусом" loading="lazy" />
+          </div>
+          <div class="dish-body">
+            <div class="dish-name">Обсмажений хумус</div>
+            <div class="dish-desc">Домашній хумус із сумахом та паприкою, подається з теплим піта-хлібом та маринованими овочами.</div>
+            <div class="dish-footer">
+              <span class="dish-price">195 ₴</span>
+              <span class="dish-weight">200 г</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MAINS -->
+      <div class="menu-panel" id="tab-mains">
+        <div class="dish-card">
+          <div class="dish-img-wrap">
+            <img class="dish-img" src="https://images.pexels.com/photos/31064588/pexels-photo-31064588.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=420&w=420" alt="Паста тальятелле" loading="lazy" />
+            <span class="dish-tag">Хіт</span>
+          </div>
+          <div class="dish-body">
+            <div class="dish-name">Тальятелле з трюфелем</div>
+            <div class="dish-desc">Свіжа паста ручного виготовлення, вершковий соус із чорним трюфелем та пармезаном.</div>
+            <div class="dish-footer">
+              <span class="dish-price">420 ₴</span>
+              <span class="dish-weight">280 г</span>
+            </div>
+          </div>
+        </div>
+        <div class="dish-card">
+          <div class="dish-img-wrap">
+            <img class="dish-img" src="https://images.pexels.com/photos/6382822/pexels-photo-6382822.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=420&w=420" alt="Рібай стейк" loading="lazy" />
+          </div>
+          <div class="dish-body">
+            <div class="dish-name">Стейк Рібай medium rare</div>
+            <div class="dish-desc">Мармурова яловичина Prime, масло із зеленню, запечена картопля дофінуа та соус бернез.</div>
+            <div class="dish-footer">
+              <span class="dish-price">890 ₴</span>
+              <span class="dish-weight">320 г</span>
+            </div>
+          </div>
+        </div>
+        <div class="dish-card">
+          <div class="dish-img-wrap">
+            <img class="dish-img" src="https://images.pexels.com/photos/6383082/pexels-photo-6383082.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=420&w=420" alt="Лосось на грилі" loading="lazy" />
+            <span class="dish-tag">Chef's pick</span>
+          </div>
+          <div class="dish-body">
+            <div class="dish-name">Лосось на грилі</div>
+            <div class="dish-desc">Філе лосося з лимонно-каперсним вершковим соусом, пюре з пастернаку та спаржею.</div>
+            <div class="dish-footer">
+              <span class="dish-price">540 ₴</span>
+              <span class="dish-weight">300 г</span>
+            </div>
+          </div>
+        </div>
+        <div class="dish-card">
+          <div class="dish-img-wrap">
+            <img class="dish-img" src="https://images.pexels.com/photos/31815435/pexels-photo-31815435.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=420&w=420" alt="Качина конфі" loading="lazy" />
+          </div>
+          <div class="dish-body">
+            <div class="dish-name">Качина ніжка конфі</div>
+            <div class="dish-desc">Томлена качина ніжка, чечевичне рагу, соус із чорниці та хрустка шкірка.</div>
+            <div class="dish-footer">
+              <span class="dish-price">620 ₴</span>
+              <span class="dish-weight">380 г</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- COCKTAILS -->
+      <div class="menu-panel" id="tab-cocktails">
+        <div class="dish-card">
+          <div class="dish-img-wrap">
+            <img class="dish-img" src="https://images.pexels.com/photos/27851286/pexels-photo-27851286.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=420&w=420" alt="Florian Negroni" loading="lazy" />
+            <span class="dish-tag">Сигнатур</span>
+          </div>
+          <div class="dish-body">
+            <div class="dish-name">Florian Negroni</div>
+            <div class="dish-desc">Джин, Campari, солодкий вермут, настоянка на кардамоні — наш авторський варіант класики.</div>
+            <div class="dish-footer">
+              <span class="dish-price">245 ₴</span>
+              <span class="dish-weight">100 мл</span>
+            </div>
+          </div>
+        </div>
+        <div class="dish-card">
+          <div class="dish-img-wrap">
+            <img class="dish-img" src="https://images.pexels.com/photos/27851795/pexels-photo-27851795.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=420&w=420" alt="Smoky Old Fashioned" loading="lazy" />
+            <span class="dish-tag">Хіт</span>
+          </div>
+          <div class="dish-body">
+            <div class="dish-name">Smoky Old Fashioned</div>
+            <div class="dish-desc">Бурбон, копчений цукор, ароматичний біттер Angostura. Подається під ковпаком із вишневим димом.</div>
+            <div class="dish-footer">
+              <span class="dish-price">280 ₴</span>
+              <span class="dish-weight">90 мл</span>
+            </div>
+          </div>
+        </div>
+        <div class="dish-card">
+          <div class="dish-img-wrap">
+            <img class="dish-img" src="https://images.pexels.com/photos/27851491/pexels-photo-27851491.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=420&w=420" alt="Terra Spritz" loading="lazy" />
+          </div>
+          <div class="dish-body">
+            <div class="dish-name">Terra Spritz</div>
+            <div class="dish-desc">Апероль, просекко, горіркуватий апельсиновий сік, лід та гілочка свіжого розмарину.</div>
+            <div class="dish-footer">
+              <span class="dish-price">195 ₴</span>
+              <span class="dish-weight">150 мл</span>
+            </div>
+          </div>
+        </div>
+        <div class="dish-card">
+          <div class="dish-img-wrap">
+            <img class="dish-img" src="https://images.pexels.com/photos/27851192/pexels-photo-27851192.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=420&w=420" alt="Wine Florian Red" loading="lazy" />
+          </div>
+          <div class="dish-body">
+            <div class="dish-name">Florian Red Blend</div>
+            <div class="dish-desc">Авторський купаж від нашого сомельє: Мальбек, Каберне Фран. Насичений, оксамитовий смак.</div>
+            <div class="dish-footer">
+              <span class="dish-price">320 ₴</span>
+              <span class="dish-weight">150 мл</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DESSERTS -->
+      <div class="menu-panel" id="tab-desserts">
+        <div class="dish-card">
+          <div class="dish-img-wrap">
+            <img class="dish-img" src="https://images.pexels.com/photos/31815432/pexels-photo-31815432.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=420&w=420" alt="Шоколадний фондан" loading="lazy" />
+            <span class="dish-tag">Хіт</span>
+          </div>
+          <div class="dish-body">
+            <div class="dish-name">Шоколадний фондан</div>
+            <div class="dish-desc">Теплий бельгійський шоколадний кекс із рідким центром, морозиво з ваніллю та малинові соус.</div>
+            <div class="dish-footer">
+              <span class="dish-price">215 ₴</span>
+              <span class="dish-weight">160 г</span>
+            </div>
+          </div>
+        </div>
+        <div class="dish-card">
+          <div class="dish-img-wrap">
+            <img class="dish-img" src="https://images.pexels.com/photos/9271569/pexels-photo-9271569.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=420&w=420" alt="Ягідний мус" loading="lazy" />
+          </div>
+          <div class="dish-body">
+            <div class="dish-name">Ягідний мус</div>
+            <div class="dish-desc">Повітряний мус із чорниці та малини, свіжі ягоди, хрустке бісквітне дно та мигдалевий крем.</div>
+            <div class="dish-footer">
+              <span class="dish-price">185 ₴</span>
+              <span class="dish-weight">180 г</span>
+            </div>
+          </div>
+        </div>
+        <div class="dish-card">
+          <div class="dish-img-wrap">
+            <img class="dish-img" src="https://images.pexels.com/photos/6241118/pexels-photo-6241118.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=420&w=420" alt="Тірамісу" loading="lazy" />
+            <span class="dish-tag">Класика</span>
+          </div>
+          <div class="dish-body">
+            <div class="dish-name">Тірамісу Florian</div>
+            <div class="dish-desc">Авторський рецепт із маскарпоне, кавою ристретто, печивом Савоярді та темним какао.</div>
+            <div class="dish-footer">
+              <span class="dish-price">175 ₴</span>
+              <span class="dish-weight">170 г</span>
+            </div>
+          </div>
+        </div>
+        <div class="dish-card">
+          <div class="dish-img-wrap">
+            <img class="dish-img" src="https://images.pexels.com/photos/31815435/pexels-photo-31815435.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=420&w=420" alt="Кремова панакота" loading="lazy" />
+          </div>
+          <div class="dish-body">
+            <div class="dish-name">Панакота з манго</div>
+            <div class="dish-desc">Ніжна вершкова панакота, екзотичне манго-куліс, хрусткі карамелізовані горіхи та м'ята.</div>
+            <div class="dish-footer">
+              <span class="dish-price">165 ₴</span>
+              <span class="dish-weight">160 г</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ GALLERY ============ -->
+  <section id="gallery">
+    <div class="gallery-inner">
+      <div class="gallery-header reveal">
+        <p class="section-label">Атмосфера</p>
+        <h2 class="section-title">Простір, у який хочеться<br /><em>повертатись</em></h2>
+        <div class="title-line"></div>
+      </div>
+      <div class="gallery-grid">
+        <div class="gallery-item reveal" style="transition-delay:0.1s">
+          <img src="https://images.pexels.com/photos/33880394/pexels-photo-33880394.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=700&w=1100" alt="Інтер'єр Florian" loading="lazy" />
+        </div>
+        <div class="gallery-item reveal" style="transition-delay:0.2s">
+          <img src="https://images.pexels.com/photos/9130342/pexels-photo-9130342.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=700&w=600" alt="Барна стійка" loading="lazy" />
+        </div>
+        <div class="gallery-item reveal" style="transition-delay:0.3s">
+          <img src="https://images.pexels.com/photos/29692582/pexels-photo-29692582.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=600&w=600" alt="Вечірня атмосфера" loading="lazy" />
+        </div>
+        <div class="gallery-item reveal" style="transition-delay:0.4s">
+          <img src="https://images.pexels.com/photos/19393192/pexels-photo-19393192.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=600&w=600" alt="Вино та бокали" loading="lazy" />
+        </div>
+        <div class="gallery-item reveal" style="transition-delay:0.5s">
+          <img src="https://images.pexels.com/photos/12181763/pexels-photo-12181763.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=600&w=600" alt="Вечірнє освітлення" loading="lazy" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ BOOKING ============ -->
+  <section id="booking">
+    <div class="booking-inner">
+      <div class="booking-info reveal-left">
+        <p class="section-label">Бронювання</p>
+        <h2 class="section-title">Забронюйте свій<br /><em>ідеальний вечір</em></h2>
+        <div class="title-line"></div>
+        <p class="section-desc">Заповніть форму — і ми зв'яжемось із вами протягом 15 хвилин для підтвердження. Або телефонуйте напряму.</p>
+
+        <div class="booking-detail">
+          <span class="booking-detail-icon">📞</span>
+          <div>
+            <div class="booking-detail-title">Телефон для бронювання</div>
+            <div class="booking-detail-text"><a href="tel:+380441234567" style="color:var(--terracotta)">+38 (044) 123-45-67</a><br />Щодня з 11:00 до 23:00</div>
+          </div>
+        </div>
+        <div class="booking-detail">
+          <span class="booking-detail-icon">📍</span>
+          <div>
+            <div class="booking-detail-title">Адреса</div>
+            <div class="booking-detail-text">вул. Хрещатик, 15, Київ<br />Станція метро «Хрещатик» — 3 хв пішки</div>
+          </div>
+        </div>
+        <div class="booking-detail">
+          <span class="booking-detail-icon">🕐</span>
+          <div>
+            <div class="booking-detail-title">Графік роботи</div>
+            <div class="booking-detail-text">Пн–Чт: 12:00 – 23:00<br />Пт–Сб: 12:00 – 23:00<br />Неділя: 12:00 – 23:00</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="booking-form-wrap reveal-right">
+        <div id="bookingForm">
+          <div class="form-title">Заповніть заявку</div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="fname">Ваше ім'я</label>
+              <input type="text" id="fname" placeholder="Олексій" required />
+            </div>
+            <div class="form-group">
+              <label for="fphone">Номер телефону</label>
+              <input type="tel" id="fphone" placeholder="+38 (0__) ___-__-__" required />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="fguests">Кількість гостей</label>
+              <select id="fguests">
+                <option value="">Оберіть...</option>
+                <option>1 особа</option>
+                <option>2 особи</option>
+                <option>3–4 особи</option>
+                <option>5–6 осіб</option>
+                <option>7–10 осіб</option>
+                <option>Більше 10</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="fdate">Дата та час</label>
+              <input type="datetime-local" id="fdate" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="fcomment">Побажання (необов'язково)</label>
+            <textarea id="fcomment" placeholder="Особливий привід, алергії, розміщення..."></textarea>
+          </div>
+          <button class="form-submit" onclick="submitBooking()">
+            Підтвердити бронювання ✓
+          </button>
+          <p class="form-note">Натискаючи кнопку, ви погоджуєтесь із правилами закладу</p>
+        </div>
+        <div class="form-success" id="formSuccess">
+          <div class="success-icon">🎉</div>
+          <h3>Дякуємо, <span id="successName"></span>!</h3>
+          <p>Ваш столик заброньовано. Наш менеджер зв'яжеться з вами протягом 15 хвилин для підтвердження деталей.<br /><br />Чекаємо на вас у Florian — де кожен гість особливий.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FOOTER ============ -->
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-top">
+        <div>
+          <div class="footer-logo">Fl<span>o</span>rian</div>
+          <p class="footer-tagline">Гастро-бар у серці Києва, де кожен гість почувається особливим. Смак, затишок, настрій.</p>
+          <div class="social-links">
+            <a href="#" class="social-link" aria-label="Instagram">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
+            </a>
+            <a href="#" class="social-link" aria-label="Facebook">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+            </a>
+            <a href="#" class="social-link" aria-label="TikTok">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg>
+            </a>
+          </div>
+          <div class="access-badge">
+            ♿ Вхід для людей у колісних кріслах
+          </div>
+        </div>
+
+        <div>
+          <div class="footer-col-title">Меню</div>
+          <ul class="footer-list">
+            <li>Закуски та салати</li>
+            <li>Основні страви</li>
+            <li>Коктейльна карта</li>
+            <li>Десерти</li>
+            <li>Сніданки (вих.)</li>
+          </ul>
+        </div>
+
+        <div>
+          <div class="footer-col-title">Графік роботи</div>
+          <div class="footer-hours-row"><span class="day">Понеділок – Четвер</span><span class="time">12:00 – 23:00</span></div>
+          <div class="footer-hours-row"><span class="day">П'ятниця</span><span class="time">12:00 – 23:00</span></div>
+          <div class="footer-hours-row"><span class="day">Субота</span><span class="time">12:00 – 23:00</span></div>
+          <div class="footer-hours-row"><span class="day">Неділя</span><span class="time">12:00 – 23:00</span></div>
+        </div>
+
+        <div>
+          <div class="footer-col-title">Контакти</div>
+          <ul class="footer-list">
+            <li><i class="fi">📍</i> вул. Хрещатик, 15, Київ</li>
+            <li><i class="fi">📞</i> <a href="tel:+380441234567" style="color:var(--terracotta)">+38 (044) 123-45-67</a></li>
+            <li><i class="fi">✉️</i> <a href="mailto:hello@florian.ua" style="color:var(--terracotta)">hello@florian.ua</a></li>
+            <li><i class="fi">🅿</i> Власний паркінг</li>
+            <li><i class="fi">🐾</i> Dog-friendly заклад</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p class="footer-copy">© 2026 <span>Florian</span> Gastro Bar. Всі права захищені.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // ===================== NAV SCROLL =====================
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+      navbar.classList.toggle('scrolled', window.scrollY > 60);
+    });
+
+    // ===================== HERO LOAD =====================
+    window.addEventListener('load', () => {
+      document.getElementById('hero').classList.add('loaded');
+    });
+
+    // ===================== HAMBURGER =====================
+    const hamburger = document.getElementById('hamburger');
+    const mobileMenu = document.getElementById('mobileMenu');
+    hamburger.addEventListener('click', () => {
+      hamburger.classList.toggle('active');
+      mobileMenu.classList.toggle('open');
+      document.body.style.overflow = mobileMenu.classList.contains('open') ? 'hidden' : '';
+    });
+    document.querySelectorAll('.mobile-link').forEach(link => {
+      link.addEventListener('click', () => {
+        hamburger.classList.remove('active');
+        mobileMenu.classList.remove('open');
+        document.body.style.overflow = '';
+      });
+    });
+
+    // ===================== MENU TABS =====================
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.menu-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    // ===================== SCROLL REVEAL =====================
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+    document.querySelectorAll('.reveal, .reveal-left, .reveal-right').forEach(el => {
+      revealObserver.observe(el);
+    });
+
+    // ===================== BOOKING FORM =====================
+    function submitBooking() {
+      const name = document.getElementById('fname').value.trim();
+      const phone = document.getElementById('fphone').value.trim();
+      const guests = document.getElementById('fguests').value;
+      const date = document.getElementById('fdate').value;
+
+      if (!name) { shakeInput('fname'); return; }
+      if (!phone) { shakeInput('fphone'); return; }
+      if (!guests) { shakeInput('fguests'); return; }
+      if (!date) { shakeInput('fdate'); return; }
+
+      document.getElementById('successName').textContent = name;
+      document.getElementById('bookingForm').style.display = 'none';
+      const success = document.getElementById('formSuccess');
+      success.style.display = 'block';
+      success.style.animation = 'fadeInUp 0.6s ease forwards';
+    }
+
+    function shakeInput(id) {
+      const el = document.getElementById(id);
+      el.style.borderColor = 'var(--terracotta)';
+      el.style.animation = 'shake 0.4s ease';
+      setTimeout(() => { el.style.animation = ''; }, 500);
+      el.focus();
+    }
+
+    // Add shake keyframes
+    const style = document.createElement('style');
+    style.textContent = `
+      @keyframes shake {
+        0%,100% { transform: translateX(0); }
+        20% { transform: translateX(-6px); }
+        40% { transform: translateX(6px); }
+        60% { transform: translateX(-4px); }
+        80% { transform: translateX(4px); }
+      }
+    `;
+    document.head.appendChild(style);
+
+    // ===================== ACTIVE NAV HIGHLIGHT =====================
+    const sections = document.querySelectorAll('section[id], footer[id]');
+    const navLinks = document.querySelectorAll('.nav-links a');
+    const sectionObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          navLinks.forEach(link => {
+            link.style.color = '';
+            if (link.getAttribute('href') === '#' + entry.target.id) {
+              link.style.color = 'var(--terracotta)';
+            }
+          });
+        }
+      });
+    }, { threshold: 0.4 });
+    document.querySelectorAll('section[id]').forEach(s => sectionObserver.observe(s));
+
+    // ===================== SET MIN DATE =====================
+    const dateInput = document.getElementById('fdate');
+    const now = new Date();
+    now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+    dateInput.min = now.toISOString().slice(0, 16);
+  </script>
+</body>
+</html>
